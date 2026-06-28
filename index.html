@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>RodApp · Control de ingresos</title>
+<meta name="theme-color" content="#0B0E11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-mark">●</span>
+      <span class="brand-name">RodApp</span>
+    </div>
+    <button class="icon-btn" id="btnMenu" aria-label="Menú">⋯</button>
+  </header>
+
+  <!-- MENU DRAWER -->
+  <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+  <nav id="drawer" class="drawer hidden">
+    <button class="drawer-item" data-view="dashboard">📊 Resumen</button>
+    <button class="drawer-item" data-view="historial">📋 Historial</button>
+    <button class="drawer-item" data-view="plataformas">🚗 Plataformas</button>
+    <button class="drawer-item" data-view="ajustes">⚙️ Ajustes y respaldo</button>
+  </nav>
+
+  <!-- PERIOD SELECTOR -->
+  <div class="period-bar" id="periodBar">
+    <button class="period-btn active" data-period="dia">Hoy</button>
+    <button class="period-btn" data-period="semana">Semana</button>
+    <button class="period-btn" data-period="mes">Mes</button>
+    <button class="period-btn" data-period="todo">Todo</button>
+  </div>
+
+  <!-- MAIN VIEWS -->
+  <main id="main">
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view">
+
+      <div class="hero-card">
+        <div class="hero-label">Ganancia neta</div>
+        <div class="hero-amount" id="heroNeto">$0</div>
+        <div class="hero-sub">
+          <span id="heroIngresos" class="pill pill-up">+$0</span>
+          <span id="heroGastos" class="pill pill-down">-$0</span>
+        </div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-label">$ / km</div>
+          <div class="metric-value" id="metricKm">—</div>
+          <div class="metric-bar-track"><div class="metric-bar-fill" id="metricKmBar"></div></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Km recorridos</div>
+          <div class="metric-value" id="metricKmTotal">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Viajes</div>
+          <div class="metric-value" id="metricViajes">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">$ / viaje</div>
+          <div class="metric-value" id="metricPorViaje">—</div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-title">Por plataforma</h2>
+        <div id="platformBreakdown" class="platform-list"></div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-title">Gastos por categoría</h2>
+        <div id="expenseBreakdown" class="platform-list"></div>
+      </div>
+
+    </section>
+
+    <!-- HISTORIAL VIEW -->
+    <section id="view-historial" class="view hidden">
+      <div class="section-block">
+        <h2 class="section-title">Movimientos</h2>
+        <div id="historialList" class="historial-list"></div>
+      </div>
+    </section>
+
+    <!-- PLATAFORMAS VIEW -->
+    <section id="view-plataformas" class="view hidden">
+      <div class="section-block">
+        <h2 class="section-title">Tus plataformas</h2>
+        <p class="section-hint">Agrega o quita las apps con las que trabajas.</p>
+        <div id="platformManageList" class="platform-manage-list"></div>
+        <button class="btn-secondary full-width" id="btnAddPlatform">+ Agregar plataforma</button>
+      </div>
+    </section>
+
+    <!-- AJUSTES VIEW -->
+    <section id="view-ajustes" class="view hidden">
+      <div class="section-block">
+        <h2 class="section-title">Respaldo de datos</h2>
+        <p class="section-hint">Tus datos viven en este dispositivo. Si cambias de celular o limpias el navegador, los pierdes — exporta seguido.</p>
+        <button class="btn-secondary full-width" id="btnExport">⬇ Exportar respaldo (JSON)</button>
+        <button class="btn-secondary full-width" id="btnImport">⬆ Restaurar respaldo</button>
+        <input type="file" id="fileImport" accept="application/json" class="hidden">
+      </div>
+      <div class="section-block">
+        <h2 class="section-title">Zona de riesgo</h2>
+        <button class="btn-danger full-width" id="btnClearAll">🗑 Borrar todos los datos</button>
+      </div>
+      <div class="section-block about-block">
+        <p class="about-text">RodApp · v1.0<br>Tus datos se guardan solo en este dispositivo (IndexedDB). No se envían a ningún servidor.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button id="btnFab" class="fab" aria-label="Registrar movimiento">+</button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottomnav">
+    <button class="nav-btn active" data-view="dashboard">
+      <span class="nav-icon">📊</span><span>Resumen</span>
+    </button>
+    <button class="nav-btn" data-view="historial">
+      <span class="nav-icon">📋</span><span>Historial</span>
+    </button>
+    <div class="nav-spacer"></div>
+    <button class="nav-btn" data-view="plataformas">
+      <span class="nav-icon">🚗</span><span>Apps</span>
+    </button>
+    <button class="nav-btn" data-view="ajustes">
+      <span class="nav-icon">⚙️</span><span>Ajustes</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- MODAL: REGISTRAR MOVIMIENTO -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal-sheet" id="modalSheet">
+
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 id="modalTitle">Nuevo movimiento</h3>
+      <button class="icon-btn" id="btnCloseModal">✕</button>
+    </div>
+
+    <div class="type-toggle">
+      <button class="type-btn type-ingreso active" data-type="ingreso">↑ Ingreso</button>
+      <button class="type-btn type-gasto" data-type="gasto">↓ Gasto</button>
+    </div>
+
+    <div class="form-scroll">
+
+      <div class="amount-input-wrap">
+        <span class="amount-currency">$</span>
+        <input type="number" id="inputMonto" class="amount-input" placeholder="0" inputmode="decimal">
+      </div>
+
+      <div class="field-group" id="groupPlatform">
+        <label class="field-label">Plataforma</label>
+        <div id="platformChips" class="chip-row"></div>
+      </div>
+
+      <div class="field-group" id="groupCategoria">
+        <label class="field-label">Categoría de gasto</label>
+        <div id="categoryChips" class="chip-row"></div>
+      </div>
+
+      <div class="field-group" id="groupKm">
+        <label class="field-label">Kilómetros recorridos <span class="optional">(opcional)</span></label>
+        <input type="number" id="inputKm" class="text-input" placeholder="Ej: 8.5" inputmode="decimal">
+      </div>
+
+      <div class="field-row">
+        <div class="field-group half">
+          <label class="field-label">Fecha</label>
+          <input type="date" id="inputFecha" class="text-input">
+        </div>
+        <div class="field-group half">
+          <label class="field-label">Hora</label>
+          <input type="time" id="inputHora" class="text-input">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Notas <span class="optional">(opcional)</span></label>
+        <textarea id="inputNotas" class="text-input textarea" placeholder="Ej: Viaje al aeropuerto, trancón en la 26..." rows="2"></textarea>
+      </div>
+
+      <button class="btn-primary full-width" id="btnGuardar">Guardar</button>
+      <button class="btn-text full-width" id="btnEliminar" style="display:none;">Eliminar movimiento</button>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AGREGAR/EDITAR PLATAFORMA -->
+<div id="platformModalOverlay" class="modal-overlay hidden">
+  <div class="modal-sheet modal-sheet-small">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>Nueva plataforma</h3>
+      <button class="icon-btn" id="btnClosePlatformModal">✕</button>
+    </div>
+    <div class="form-scroll">
+      <div class="field-group">
+        <label class="field-label">Nombre</label>
+        <input type="text" id="inputPlatformName" class="text-input" placeholder="Ej: DiDi">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Color identificador</label>
+        <div id="colorChips" class="chip-row"></div>
+      </div>
+      <button class="btn-primary full-width" id="btnSavePlatform">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
